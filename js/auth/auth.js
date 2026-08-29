@@ -8,6 +8,7 @@ class AuthService {
     this.currentUser = null;
     this.currentRole = null;
     this.initialized = false;
+    this.authSubscription = null;
   }
 
   async init() {
@@ -79,7 +80,7 @@ class AuthService {
   setupAuthListener() {
     if (!window.supabase?.client) return;
 
-    this.unsubscribe = window.supabase.client.auth.onAuthStateChange((event, session) => {
+    const { data } = window.supabase.client.auth.onAuthStateChange((event, session) => {
       console.log('🔄 Auth state changed:', event);
       
       if (event === 'SIGNED_IN' && session?.user) {
@@ -96,6 +97,8 @@ class AuthService {
         }));
       }
     });
+
+    this.authSubscription = data?.subscription || null;
   }
 
   /**
@@ -242,8 +245,8 @@ class AuthService {
 
   // Clean up subscriptions
   cleanup() {
-    if (this.unsubscribe) {
-      this.unsubscribe();
+    if (this.authSubscription) {
+      this.authSubscription.unsubscribe();
     }
   }
 }

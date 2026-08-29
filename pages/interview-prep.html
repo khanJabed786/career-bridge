@@ -1124,9 +1124,8 @@
             
             // Update active tab
             document.querySelectorAll('.category-btn').forEach(btn => {
-                btn.classList.remove('active');
+                btn.classList.toggle('active', (btn.getAttribute('onclick') || '').includes(`'${category}'`));
             });
-            event.target.classList.add('active');
 
             let questionsToShow = [];
             if (category === 'all') {
